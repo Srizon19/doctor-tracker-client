@@ -1,6 +1,6 @@
 async function getHealth() {
   console.log("fetching data......")
-  const res = await fetch('http://localhost:3000/api/health', { cache: 'no-store' });
+  const res = await fetch('https://doctor-tracker-server-f5ip.onrender.com/api/health', { cache: 'no-store' });
   return res.json();
 }
 
