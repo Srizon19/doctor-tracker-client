@@ -9,7 +9,7 @@ export default async function Home() {
   return (
     <main style={{ padding: 40, fontFamily: 'system-ui' }}>
       <h1>Client is alive</h1>
-      <pre style={{ background: '#f4f4f5', padding: 20, borderRadius: 8 }}>
+      <pre style={{ background: '#f4f4f5', padding: 20, borderRadius: 8, color: "black" }}>
         {JSON.stringify(health, null, 2)}
       </pre>
     </main>
