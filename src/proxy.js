@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-export async function middleware(request){
+export async function proxy(request){
     console.log('executing middleware.....');
     const token = request.cookies.get('token')?.value;
     const {pathname} = request.nextUrl;
