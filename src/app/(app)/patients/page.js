@@ -1,6 +1,7 @@
 import { apiServer } from "@/lib/api.server";
 import PatientsToolbar from "@/components/PatientsToolbar";
 import PatientsTable from "@/components/PatientsTable";
+import AddPatientButton from "@/components/AddPatientButton";
 
 export default async function PatientPage({searchParams}) {
 
@@ -24,10 +25,7 @@ export default async function PatientPage({searchParams}) {
                     <h1 className="text-2xl font-bold text-[#0B1220] tracking-tight">Patients</h1>
                     <p className="text-slate-500 mt-1">Manage all patients across your hospital</p>
                 </div>
-                {/* We'll build the Add Patient button in the next step, but you can place it here */}
-                <button className="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-800 transition-colors">
-                    + Add Patient
-                </button>
+                <AddPatientButton doctors={doctorResponse.data}></AddPatientButton>
             </div>
 
             <PatientsToolbar

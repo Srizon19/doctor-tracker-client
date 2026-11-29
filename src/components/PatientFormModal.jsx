@@ -16,33 +16,50 @@ const patientSchema = z.object({
   doctor: z.string(),
 });
 
-export default function PatientEditModal({patient, doctors, onClose}){
+export default function PatientFormModal({patient, doctors, onClose, defaultDoctorId}){
     console.log("patient edit modal is rendering .....")
     const router = useRouter();
+    const isEditMode = !!patient; //the reason of this to make it boolean
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(patientSchema),
-    defaultValues: {
+    defaultValues: isEditMode?{
       name: patient.name,
       age: patient.age,
       gender: patient.gender,
       condition: patient.condition,
       contact: patient.contact,
       doctor: patient.doctor?._id || '',
+    } : {
+        name: '',
+        age: 0,
+        gender: 'Male',
+        condition: '',
+        contact: '',
+        doctor: defaultDoctorId || '',
+
+      
     }
   }); 
 
   const onSubmit = async (data) =>{
         try {
-            await apiClient(`/patients/${patient._id}`,{
-                method: "PUT",
-                body: JSON.stringify(data),
-            })
+            if(isEditMode){
+                await apiClient(`/patients/${patient._id}`,{
+                    method: "PUT",
+                    body: JSON.stringify(data),
+                })
+            }else{
+                await apiClient(`/patients`, {
+                    method: "POST",
+                    body: JSON.stringify(data),
+                });
+            }
             
             router.refresh();
             onClose();
         } catch (error) {
-            alert('Failed to update patient');
+            alert(isEditMode? 'Failed to update patient' : 'Failed to add patient');
         }
 
     
@@ -52,7 +69,7 @@ export default function PatientEditModal({patient, doctors, onClose}){
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
         <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
             <div className="px-6 py-4 border-b border-[#E6E8EC] flex justify-between items-center">
-            <h2 className="text-lg font-bold text-gray-900">Edit Patient</h2>
+            <h2 className="text-lg font-bold text-gray-900">{isEditMode? 'Edit Patient' : 'Add Patient'}</h2>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
@@ -96,7 +113,7 @@ export default function PatientEditModal({patient, doctors, onClose}){
             <div className="pt-4 flex justify-end gap-3">
                 <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 border rounded-lg hover:bg-gray-50">Cancel</button>
                 <button type="submit" disabled={isSubmitting} className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-70">
-                {isSubmitting ? 'Saving...' : 'Save Changes'}
+                {isSubmitting ? 'Saving...' : (isEditMode? 'Save Changes' : 'Add Patient')}
                 </button>
             </div>
             </form>

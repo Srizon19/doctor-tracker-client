@@ -1,19 +1,44 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api";
-import PatientEditModal from "./PatientEditModal";
+import { createPortal } from "react-dom";
+import PatientFormModal from "./PatientFormModal";
 
 export default function PatientActions ({patient, doctors}){
     console.log('Initiated patient action render.....');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
-    console.log('value of isEditOpen: ', isEditOpen);
-    console.log('value of isMenuOpen: ', isMenuOpen);
     const [isDeleting, setIsDeleting] = useState(false);
 
+    // need a ref to the button to calculate its position on the screen
+    const buttonRef = useRef(null);
+    const [coords, setCoords] = useState({top:0,left:0});
+
     const router = useRouter();
+
+    //calculating position when opening
+    const toggleMenu = ()=>{
+        if(!isMenuOpen && buttonRef.current){
+            const rect = buttonRef.current.getBoundingClientRect();
+
+            setCoords({
+                top: rect.bottom + window.scrollY + 4,
+                left: rect.right + window.scrollX - 144
+            })
+        }
+
+        setIsMenuOpen(!isMenuOpen);
+    }
+
+    //close menu on scroll to prevent it from floating away
+    
+    useEffect(()=>{
+        const handleScroll = () => setIsMenuOpen(false);
+        window.addEventListener('scroll', handleScroll, true);
+        return () => window.removeEventListener('scroll',handleScroll, true);
+    },[])
 
     const handleDelete = async ()=>{
         if(!window.confirm(`Are you sure you want to delete ${patient.name}?`)) return;
@@ -34,7 +59,8 @@ export default function PatientActions ({patient, doctors}){
     return (
     <div className="relative flex justify-end">
       <button 
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
+        ref={buttonRef}
+        onClick={toggleMenu}
         className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -42,10 +68,16 @@ export default function PatientActions ({patient, doctors}){
         </svg>
       </button>
 
-      {isMenuOpen && (
+      {isMenuOpen && typeof document !== 'undefined' && createPortal (
         <>
-          <div className="fixed inset-0 z-10" onClick={() => setIsMenuOpen(false)} />
-          <div className="absolute right-0 top-full mt-1 w-36 bg-white border border-[#E6E8EC] rounded-lg shadow-lg z-20 py-1 overflow-hidden">
+          {/* Invisible backdrop to close menu when clicking outside */}
+          <div className="fixed inset-0 z-40" onClick={() => setIsMenuOpen(false)} />
+          
+          {/* The actual menu */}
+          <div 
+            className="absolute z-50 w-36 bg-white border border-[#E6E8EC] rounded-lg shadow-lg py-1 overflow-hidden"
+            style={{ top: coords.top, left: coords.left }}
+          >
             <button 
               onClick={() => { setIsEditOpen(true); setIsMenuOpen(false); }}
               className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -60,12 +92,13 @@ export default function PatientActions ({patient, doctors}){
               {isDeleting ? 'Deleting...' : 'Delete'}
             </button>
           </div>
-        </>
+        </>,
+        document.body
       )}
 
       {/* Edit Modal Component */}
       {isEditOpen && (
-        <PatientEditModal 
+        <PatientFormModal 
           patient={patient} 
           doctors={doctors} 
           onClose={() => setIsEditOpen(false)} 
