@@ -11,7 +11,7 @@ export default function Sidebar(){
 
     const handleLogout = async ()=>{
         try {
-            await apiClient('auth/logout',{method:'POST'});
+            await apiClient('/auth/logout',{method:'POST'});
             router.push('/login');
             router.refresh();
         } catch (error) {
