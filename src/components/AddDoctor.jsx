@@ -1,14 +1,11 @@
 'use client';
 
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {z} from "zod";
-
-// Define the Zod Schema (mirrors the backend)
+import { z } from "zod";
 
 const doctorSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -18,13 +15,10 @@ const doctorSchema = z.object({
     phone: z.string().min(5, 'Valid phone number required')
 });
 
-
-export default function AddDoctorButton(){
+export default function AddDoctorButton() {
     const [isOpen, setIsOpen] = useState(false);
     const [serverError, setServerError] = useState('');
     const router = useRouter();
-
-    // init react-hook-form
 
     const {
         register,
@@ -35,20 +29,16 @@ export default function AddDoctorButton(){
         resolver: zodResolver(doctorSchema)
     });
 
-    //submit handler
-
     const onSubmit = async (data) => {
         setServerError('');
-
         try {
             await apiClient('/doctors', {
                 method: 'POST',
                 body: JSON.stringify(data)
             });
-
             reset();
-            setIsOpen(false) //close modal
-            router.refresh(); // refresh table data
+            setIsOpen(false);
+            router.refresh();
         } catch (error) {
             setServerError(error.message || 'Failed to add doctor');
         }
@@ -68,19 +58,25 @@ export default function AddDoctorButton(){
 
         {isOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* 
+                KEY MOBILE CHANGES HERE:
+                1. max-h-[90vh]: Prevents modal from exceeding 90% of screen height.
+                2. flex flex-col: Allows header to stay fixed while form scrolls.
+            */}
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 
-                <div className="px-6 py-4 border-b border-[#E6E8EC] flex justify-between items-center">
+                {/* Header (Fixed) */}
+                <div className="px-4 py-4 sm:px-6 border-b border-[#E6E8EC] flex justify-between items-center shrink-0">
                 <h2 className="text-lg font-bold text-gray-900">Add New Doctor</h2>
-                <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-600">
+                <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-600 p-1">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
                 </div>
                 
-                <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
-                {/* Server Error (e.g., email already exists) */}
+                {/* Form (Scrollable) */}
+                <form onSubmit={handleSubmit(onSubmit)} className="p-4 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar">
                 {serverError && (
                     <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">
                     {serverError}
@@ -153,18 +149,23 @@ export default function AddDoctorButton(){
                     {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
                 </div>
                 
-                <div className="pt-4 flex justify-end gap-3">
+                {/* 
+                    KEY MOBILE CHANGES HERE:
+                    1. flex-col-reverse sm:flex-row: Stacks buttons on mobile, side-by-side on desktop.
+                    2. The 'Save' button appears on top of 'Cancel' on mobile for easier thumb reach.
+                */}
+                <div className="pt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
                     <button 
                     type="button" 
                     onClick={() => setIsOpen(false)} 
-                    className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 border border-[#E6E8EC] rounded-lg transition-colors"
+                    className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 border border-[#E6E8EC] rounded-lg transition-colors"
                     >
                     Cancel
                     </button>
                     <button 
                     type="submit" 
                     disabled={isSubmitting} 
-                    className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg disabled:opacity-70 transition-colors flex items-center gap-2"
+                    className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg disabled:opacity-70 transition-colors flex items-center justify-center gap-2"
                     >
                     {isSubmitting ? 'Saving...' : 'Save Doctor'}
                     </button>
